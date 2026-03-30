@@ -1,0 +1,1775 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neuro Timer</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        /* ===== Theme Variables ===== */
+        :root {
+            --bg-base: #060b18;
+            --bg-surface: #0c1225;
+            --bg-card: rgba(12, 20, 42, 0.75);
+            --bg-input: #0f1730;
+            --bg-hover: rgba(20, 32, 60, 0.8);
+            --border: rgba(77, 163, 255, 0.12);
+            --border-focus: rgba(77, 163, 255, 0.45);
+            --text: #e2e8f0;
+            --text-sec: #94a3b8;
+            --text-muted: #475569;
+            --accent: #4d9fff;
+            --accent-hover: #3a8aee;
+            --accent-glow: rgba(77, 159, 255, 0.25);
+            --accent-subtle: rgba(77, 159, 255, 0.08);
+            --success: #10b981;
+            --success-dim: rgba(16, 185, 129, 0.12);
+            --success-glow: rgba(16, 185, 129, 0.3);
+            --danger: #ef4444;
+            --danger-dim: rgba(239, 68, 68, 0.1);
+            --warning: #f59e0b;
+            --warning-dim: rgba(245, 158, 11, 0.1);
+            --orb-opacity: 0.12;
+            --shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+            --glass-blur: blur(18px);
+            --modal-bg: rgba(0, 0, 0, 0.65);
+        }
+
+        :root.light {
+            --bg-base: #f1f5f9;
+            --bg-surface: #e2e8f0;
+            --bg-card: rgba(255, 255, 255, 0.82);
+            --bg-input: #ffffff;
+            --bg-hover: rgba(255, 255, 255, 0.95);
+            --border: rgba(59, 130, 246, 0.14);
+            --border-focus: rgba(59, 130, 246, 0.4);
+            --text: #0f172a;
+            --text-sec: #475569;
+            --text-muted: #94a3b8;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --accent-glow: rgba(37, 99, 235, 0.15);
+            --accent-subtle: rgba(37, 99, 235, 0.06);
+            --success: #059669;
+            --success-dim: rgba(5, 150, 105, 0.08);
+            --success-glow: rgba(5, 150, 105, 0.2);
+            --danger: #dc2626;
+            --danger-dim: rgba(220, 38, 38, 0.06);
+            --warning: #d97706;
+            --warning-dim: rgba(217, 119, 6, 0.06);
+            --orb-opacity: 0.05;
+            --shadow: 0 4px 24px rgba(0, 0, 0, 0.07);
+            --glass-blur: blur(14px);
+            --modal-bg: rgba(15, 23, 42, 0.35);
+        }
+
+        /* ===== Reset & Base ===== */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg-base);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background 0.4s, color 0.4s;
+        }
+
+        /* ===== Animated Background Orbs ===== */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            filter: blur(100px);
+            opacity: var(--orb-opacity);
+            z-index: 0;
+            transition: opacity 0.5s;
+        }
+
+        .orb-1 {
+            width: 500px;
+            height: 500px;
+            background: #2563eb;
+            top: -10%;
+            left: -8%;
+            animation: orbFloat1 22s ease-in-out infinite;
+        }
+
+        .orb-2 {
+            width: 400px;
+            height: 400px;
+            background: #06b6d4;
+            bottom: -5%;
+            right: -5%;
+            animation: orbFloat2 26s ease-in-out infinite;
+        }
+
+        .orb-3 {
+            width: 350px;
+            height: 350px;
+            background: #4d9fff;
+            top: 40%;
+            left: 50%;
+            animation: orbFloat3 30s ease-in-out infinite;
+        }
+
+        @keyframes orbFloat1 {
+
+            0%,
+            100% {
+                transform: translate(0, 0)
+            }
+
+            50% {
+                transform: translate(60px, 80px)
+            }
+        }
+
+        @keyframes orbFloat2 {
+
+            0%,
+            100% {
+                transform: translate(0, 0)
+            }
+
+            50% {
+                transform: translate(-50px, -70px)
+            }
+        }
+
+        @keyframes orbFloat3 {
+
+            0%,
+            100% {
+                transform: translate(0, 0)
+            }
+
+            33% {
+                transform: translate(-40px, 50px)
+            }
+
+            66% {
+                transform: translate(30px, -40px)
+            }
+        }
+
+        /* ===== App Container ===== */
+        .app {
+            position: relative;
+            z-index: 1;
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 24px 20px 60px;
+        }
+
+        /* ===== Header ===== */
+        .app-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 0 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .app-header h1 {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, var(--accent), #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-sub {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .session-clock {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            color: var(--text-muted);
+            background: var(--bg-card);
+            padding: 6px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            backdrop-filter: var(--glass-blur);
+        }
+
+        .theme-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-sec);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: all 0.25s;
+            backdrop-filter: var(--glass-blur);
+        }
+
+        .theme-btn:hover {
+            background: var(--bg-hover);
+            color: var(--accent);
+            border-color: var(--border-focus);
+        }
+
+        /* ===== Cards ===== */
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px 20px;
+            box-shadow: var(--shadow);
+            transition: background 0.3s, border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .card-title {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-badge {
+            background: var(--accent-subtle);
+            color: var(--accent);
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        /* ===== Settings Row ===== */
+        .settings-row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .settings-row .card {
+            flex: 1;
+            min-width: 0;
+        }
+
+        /* ===== Inputs ===== */
+        .input-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        input,
+        select {
+            padding: 9px 14px;
+            border-radius: 9px;
+            border: 1px solid var(--border);
+            background: var(--bg-input);
+            color: var(--text);
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.2s;
+            outline: none;
+            min-width: 0;
+        }
+
+        input {
+            flex: 1;
+            min-width: 90px;
+        }
+
+        select {
+            cursor: pointer;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .select-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            flex: 1;
+            min-width: 100px;
+        }
+
+        .select-group label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .settings-row .select-group {
+            min-width: 110px;
+        }
+
+        .marker-selects {
+            display: flex;
+            gap: 8px;
+        }
+
+        .marker-selects select {
+            flex: 1;
+        }
+
+        /* ===== Instructions ===== */
+        .instr-toggle {
+            width: 100%;
+            background: none;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 18px;
+            cursor: pointer;
+            color: var(--text-sec);
+            font-size: 14px;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+            transition: all 0.25s;
+            background: var(--bg-card);
+            backdrop-filter: var(--glass-blur);
+        }
+
+        .instr-toggle:hover {
+            border-color: var(--border-focus);
+            color: var(--accent);
+        }
+
+        .instr-toggle .arrow {
+            margin-left: auto;
+            transition: transform 0.3s;
+            font-size: 12px;
+        }
+
+        .instr-toggle.open .arrow {
+            transform: rotate(180deg);
+        }
+
+        .instr-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease, padding 0.3s;
+            padding: 0 18px;
+            margin-bottom: 0;
+        }
+
+        .instr-body.open {
+            max-height: 500px;
+            padding: 0 18px 16px;
+            margin-bottom: 16px;
+        }
+
+        .instr-body .card {
+            margin-bottom: 0;
+        }
+
+        .instr-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 10px;
+            font-size: 13.5px;
+            color: var(--text-sec);
+            line-height: 1.5;
+        }
+
+        .instr-step:last-child {
+            margin-bottom: 0;
+        }
+
+        .instr-step .step-num {
+            flex-shrink: 0;
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            background: var(--accent-subtle);
+            color: var(--accent);
+            font-size: 11px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .key-cap {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 28px;
+            height: 24px;
+            padding: 0 7px;
+            border-radius: 5px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 600;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--accent);
+            box-shadow: 0 2px 0 var(--border);
+        }
+
+        /* ===== Timer ===== */
+        .timer-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 8px 0 24px;
+            position: relative;
+        }
+
+        .focus-hint {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            opacity: 1;
+            transition: opacity 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .focus-hint.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .focus-hint i {
+            font-size: 10px;
+        }
+
+        .timer-wrap {
+            position: relative;
+        }
+
+        #timer {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 56px;
+            font-weight: 500;
+            padding: 20px 44px;
+            border-radius: 18px;
+            border: 2px solid var(--border);
+            background: var(--bg-card);
+            backdrop-filter: var(--glass-blur);
+            cursor: pointer;
+            outline: none;
+            user-select: none;
+            letter-spacing: 1px;
+            transition: color 0.3s, border-color 0.3s, box-shadow 0.3s, text-shadow 0.3s;
+            color: var(--text-muted);
+        }
+
+        #timer:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px var(--accent-glow);
+        }
+
+        #timer.running {
+            color: var(--success);
+            border-color: var(--success);
+            box-shadow: 0 0 0 4px var(--success-glow), 0 0 40px var(--success-glow);
+            text-shadow: 0 0 20px var(--success-glow);
+            animation: timerPulse 2.5s ease-in-out infinite;
+        }
+
+        #timer.flash-stop {
+            animation: flashStop 0.3s ease;
+        }
+
+        @keyframes timerPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 4px var(--success-glow), 0 0 30px var(--success-glow);
+            }
+
+            50% {
+                box-shadow: 0 0 0 4px var(--success-glow), 0 0 50px var(--success-glow);
+            }
+        }
+
+        @keyframes flashStop {
+            0% {
+                color: var(--success);
+            }
+
+            50% {
+                color: var(--accent);
+            }
+
+            100% {
+                color: var(--text-muted);
+            }
+        }
+
+        .timer-status {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-top: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            transition: color 0.3s;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--text-muted);
+            transition: background 0.3s, box-shadow 0.3s;
+        }
+
+        .timer-status.running .status-dot {
+            background: var(--success);
+            box-shadow: 0 0 8px var(--success-glow);
+            animation: dotPulse 1.2s ease-in-out infinite;
+        }
+
+        .timer-status.running {
+            color: var(--success);
+        }
+
+        @keyframes dotPulse {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: 0.4
+            }
+        }
+
+        /* ===== Action Buttons ===== */
+        .actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            background: var(--bg-card);
+            color: var(--text-sec);
+            backdrop-filter: var(--glass-blur);
+        }
+
+        .btn:hover {
+            background: var(--bg-hover);
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+
+        .btn-accent:hover {
+            background: var(--accent-hover);
+            border-color: var(--accent-hover);
+        }
+
+        .btn-danger {
+            border-color: rgba(239, 68, 68, 0.3);
+            color: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: var(--danger-dim);
+            border-color: var(--danger);
+        }
+
+        .btn-warning {
+            border-color: rgba(245, 158, 11, 0.3);
+            color: var(--warning);
+        }
+
+        .btn-warning:hover {
+            background: var(--warning-dim);
+            border-color: var(--warning);
+        }
+
+        .btn-ghost {
+            border-color: transparent;
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--border);
+        }
+
+        /* ===== Stats Bar ===== */
+        .stats {
+            display: flex;
+            gap: 0;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+            background: var(--bg-card);
+            backdrop-filter: var(--glass-blur);
+        }
+
+        .stat {
+            flex: 1;
+            padding: 14px 8px;
+            text-align: center;
+            border-right: 1px solid var(--border);
+            transition: background 0.2s;
+        }
+
+        .stat:last-child {
+            border-right: none;
+        }
+
+        .stat:hover {
+            background: var(--accent-subtle);
+        }
+
+        .stat-val {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text);
+            display: block;
+        }
+
+        .stat-lbl {
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+            margin-top: 3px;
+            display: block;
+        }
+
+        /* ===== Logs ===== */
+        .logs-row {
+            display: flex;
+            gap: 16px;
+        }
+
+        .logs-row .card {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .log-scroll {
+            flex: 1;
+            overflow-y: auto;
+            max-height: 260px;
+            min-height: 80px;
+        }
+
+        .log-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .log-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .log-scroll::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 10px;
+        }
+
+        .log-empty {
+            color: var(--text-muted);
+            font-size: 13px;
+            text-align: center;
+            padding: 24px 0;
+            font-style: italic;
+        }
+
+        .trial-entry {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 4px;
+            transition: background 0.15s;
+            border: 1px solid transparent;
+            animation: slideIn 0.25s ease;
+        }
+
+        .trial-entry:hover {
+            background: var(--accent-subtle);
+            border-color: var(--border);
+        }
+
+        .trial-num {
+            font-weight: 700;
+            color: var(--accent);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            min-width: 28px;
+        }
+
+        .trial-dur {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+            color: var(--text);
+            flex: 1;
+        }
+
+        .trial-mode {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 5px;
+            background: var(--accent-subtle);
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .trial-mk {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .trial-del {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px 6px;
+            border-radius: 5px;
+            font-size: 12px;
+            transition: all 0.15s;
+        }
+
+        .trial-del:hover {
+            color: var(--danger);
+            background: var(--danger-dim);
+        }
+
+        .marker-entry {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 7px 12px;
+            border-radius: 7px;
+            font-size: 13px;
+            margin-bottom: 3px;
+            animation: slideIn 0.2s ease;
+        }
+
+        .marker-entry:hover {
+            background: var(--success-subtle, var(--accent-subtle));
+        }
+
+        .marker-num {
+            font-weight: 700;
+            color: var(--success);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            min-width: 28px;
+        }
+
+        .marker-time {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== Modal ===== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: var(--modal-bg);
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 780px;
+            max-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            animation: modalIn 0.3s ease;
+        }
+
+        .modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 24px 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-head h3 {
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: none;
+            color: var(--text-sec);
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+        }
+
+        .modal-close:hover {
+            background: var(--danger-dim);
+            color: var(--danger);
+            border-color: var(--danger);
+        }
+
+        .modal-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 24px;
+        }
+
+        .modal-foot {
+            padding: 16px 24px 20px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .preview-info {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+            font-size: 13px;
+            color: var(--text-sec);
+        }
+
+        .preview-info span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .preview-info strong {
+            color: var(--text);
+        }
+
+        .preview-table-wrap {
+            overflow-x: auto;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .preview-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.5px;
+        }
+
+        .preview-table th {
+            background: var(--accent-subtle);
+            color: var(--accent);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 10.5px;
+            letter-spacing: 0.5px;
+            padding: 10px 14px;
+            text-align: left;
+            white-space: nowrap;
+            border-bottom: 2px solid var(--border);
+            position: sticky;
+            top: 0;
+        }
+
+        .preview-table td {
+            padding: 8px 14px;
+            border-bottom: 1px solid var(--border);
+            font-family: 'JetBrains Mono', monospace;
+            white-space: nowrap;
+            color: var(--text-sec);
+        }
+
+        .preview-table tr:hover td {
+            background: var(--accent-subtle);
+        }
+
+        .preview-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .preview-empty {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 40px 0;
+            font-size: 14px;
+        }
+
+        .preview-empty i {
+            font-size: 32px;
+            display: block;
+            margin-bottom: 12px;
+            opacity: 0.4;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0
+            }
+
+            to {
+                opacity: 1
+            }
+        }
+
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95) translateY(10px)
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0)
+            }
+        }
+
+        /* ===== Toasts ===== */
+        .toast-box {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .toast {
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            animation: toastIn 0.3s ease, toastOut 0.3s ease 2.7s forwards;
+            max-width: 340px;
+        }
+
+        .toast-success {
+            background: var(--success-dim);
+            color: var(--success);
+            border-color: rgba(16, 185, 129, 0.25);
+        }
+
+        .toast-danger {
+            background: var(--danger-dim);
+            color: var(--danger);
+            border-color: rgba(239, 68, 68, 0.25);
+        }
+
+        .toast-warning {
+            background: var(--warning-dim);
+            color: var(--warning);
+            border-color: rgba(245, 158, 11, 0.25);
+        }
+
+        .toast-info {
+            background: var(--accent-subtle);
+            color: var(--accent);
+            border-color: rgba(77, 159, 255, 0.25);
+        }
+
+        @keyframes toastIn {
+            from {
+                opacity: 0;
+                transform: translateX(30px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0)
+            }
+        }
+
+        @keyframes toastOut {
+            from {
+                opacity: 1;
+                transform: translateX(0)
+            }
+
+            to {
+                opacity: 0;
+                transform: translateX(30px)
+            }
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 640px) {
+
+            .settings-row,
+            .logs-row {
+                flex-direction: column;
+            }
+
+            #timer {
+                font-size: 38px;
+                padding: 16px 24px;
+            }
+
+            .stats {
+                flex-wrap: wrap;
+            }
+
+            .stat {
+                min-width: 33%;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .app-header h1 {
+                font-size: 22px;
+            }
+        }
+
+        /* ===== Reduced Motion ===== */
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Background Orbs -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="app">
+        <!-- Header -->
+        <header class="app-header">
+            <div>
+                <h1>Neuro Timer</h1>
+                <div class="header-sub">Neuropsychological Experiment Timer</div>
+            </div>
+            <div class="header-right">
+                <div class="session-clock" id="sessionClock"><i class="far fa-clock"></i> 00:00:00</div>
+                <button class="theme-btn" id="themeBtn" onclick="toggleTheme()" aria-label="Toggle theme"><i
+                        class="fas fa-sun"></i></button>
+            </div>
+        </header>
+
+        <!-- Instructions -->
+        <button class="instr-toggle" id="instrToggle" onclick="toggleInstructions()">
+            <i class="fas fa-circle-question"></i> How to Use
+            <i class="fas fa-chevron-down arrow"></i>
+        </button>
+        <div class="instr-body" id="instrBody">
+            <div class="card" id="instrContent"></div>
+        </div>
+
+        <!-- Participant & Settings -->
+        <div class="settings-row">
+            <div class="card">
+                <div class="card-title"><i class="fas fa-user" style="color:var(--accent)"></i> Participant</div>
+                <div class="input-row">
+                    <input id="pid" placeholder="Participant ID">
+                    <input id="age" placeholder="Age" type="number" min="1" max="150" style="max-width:80px">
+                    <select id="gender" style="max-width:110px">
+                        <option value="">Gender</option>
+                        <option value="M">Male</option>
+                        <option value="F">Female</option>
+                        <option value="O">Other</option>
+                    </select>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-title"><i class="fas fa-sliders" style="color:var(--accent)"></i> Timer Settings</div>
+                <div class="input-row">
+                    <div class="select-group">
+                        <label>Mode</label>
+                        <select id="mode" onchange="onModeChange()">
+                            <option value="hold">Hold</option>
+                            <option value="toggle">Toggle</option>
+                            <option value="continuous">Continuous + Markers</option>
+                        </select>
+                    </div>
+                    <div class="select-group">
+                        <label>Control Key</label>
+                        <select id="key" onchange="updateInstructions()">
+                            <option value="Space">Space</option>
+                            <option value="Enter">Enter</option>
+                            <option value="KeyA">A</option>
+                            <option value="KeyL">L</option>
+                        </select>
+                    </div>
+                    <div class="select-group" id="markerKeysGroup" style="display:none">
+                        <label>Marker Keys</label>
+                        <div class="marker-selects">
+                            <select id="mk1" onchange="updateInstructions()">
+                                <option value="KeyK">K</option>
+                                <option value="KeyM">M</option>
+                                <option value="KeyJ">J</option>
+                                <option value="KeyN">N</option>
+                                <option value="Digit1">1</option>
+                            </select>
+                            <select id="mk2" onchange="updateInstructions()">
+                                <option value="KeyM">M</option>
+                                <option value="KeyK">K</option>
+                                <option value="KeyJ">J</option>
+                                <option value="KeyN">N</option>
+                                <option value="Digit2">2</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Timer -->
+        <section class="timer-section">
+            <div class="focus-hint" id="focusHint"><i class="fas fa-mouse-pointer"></i> Click the timer to activate
+                keyboard controls</div>
+            <div class="timer-wrap">
+                <div id="timer" tabindex="0">00:00:00.000</div>
+                <div class="timer-status" id="timerStatus">
+                    <span class="status-dot"></span>
+                    <span>Idle</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Action Buttons -->
+        <div class="actions">
+            <button class="btn btn-danger" onclick="newSession()"><i class="fas fa-rotate-right"></i> New
+                Session</button>
+            <button class="btn btn-warning" onclick="undoLastTrial()"><i class="fas fa-arrow-rotate-left"></i> Undo
+                Last</button>
+            <button class="btn btn-accent" onclick="showExportModal()"><i class="fas fa-download"></i> Export
+                CSV</button>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats" id="statsBar">
+            <div class="stat"><span class="stat-val" id="sTrials">0</span><span class="stat-lbl">Trials</span></div>
+            <div class="stat"><span class="stat-val" id="sAvg">&mdash;</span><span class="stat-lbl">Average</span></div>
+            <div class="stat"><span class="stat-val" id="sMin">&mdash;</span><span class="stat-lbl">Fastest</span></div>
+            <div class="stat"><span class="stat-val" id="sMax">&mdash;</span><span class="stat-lbl">Slowest</span></div>
+            <div class="stat"><span class="stat-val" id="sMarkers">0</span><span class="stat-lbl">Markers</span></div>
+        </div>
+
+        <!-- Logs -->
+        <div class="logs-row">
+            <div class="card">
+                <div class="card-title"><i class="fas fa-list-ol" style="color:var(--accent)"></i> Trial Log</div>
+                <div class="log-scroll" id="trialLog">
+                    <div class="log-empty">No trials recorded yet</div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-title"><i class="fas fa-flag" style="color:var(--success)"></i> Markers <span
+                        class="card-badge" id="mkBadge">0</span></div>
+                <div class="log-scroll" id="markerLog">
+                    <div class="log-empty">Start a trial to add markers</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Modal -->
+    <div class="modal-overlay" id="exportModal" style="display:none" onclick="modalOverlayClick(event)">
+        <div class="modal">
+            <div class="modal-head">
+                <h3><i class="fas fa-table" style="color:var(--accent);margin-right:8px"></i>Export Preview</h3>
+                <button class="modal-close" onclick="closeExportModal()"><i class="fas fa-xmark"></i></button>
+            </div>
+            <div class="modal-body" id="exportBody"></div>
+            <div class="modal-foot" id="exportFoot"></div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-box" id="toastBox"></div>
+
+    <script>
+        /* ===== State ===== */
+        let running = false;
+        let startTime = 0;
+        let timerInterval = null;
+        let trials = [];
+        let currentTrial = null;
+        let markers = [];
+        let sessionStart = new Date();
+        let audioCtx = null;
+
+        /* ===== DOM Helpers ===== */
+        const $ = (id) => document.getElementById(id);
+        const keyLabel = (code) => {
+            const map = { Space: 'Space', Enter: 'Enter', KeyA: 'A', KeyL: 'L', KeyK: 'K', KeyM: 'M', KeyJ: 'J', KeyN: 'N', Digit1: '1', Digit2: '2' };
+            return map[code] || code;
+        };
+
+        /* ===== Utility ===== */
+        function now() { return performance.now(); }
+
+        function format(ms) {
+            const total = Math.floor(ms / 1000);
+            const h = Math.floor(total / 3600);
+            const m = Math.floor((total % 3600) / 60);
+            const s = total % 60;
+            const mil = Math.floor(ms % 1000);
+            const hh = String(h).padStart(2, '0');
+            const mm = String(m).padStart(2, '0');
+            const ss = String(s).padStart(2, '0');
+            const mmm = String(mil).padStart(3, '0');
+            return h > 0 ? `${hh}:${mm}:${ss}.${mmm}` : `${mm}:${ss}.${mmm}`;
+        }
+
+        function formatFull(ms) {
+            const total = Math.floor(ms / 1000);
+            const h = Math.floor(total / 3600);
+            const m = Math.floor((total % 3600) / 60);
+            const s = total % 60;
+            const mil = Math.floor(ms % 1000);
+            return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(mil).padStart(3, '0')}`;
+        }
+
+        function formatDuration(ms) {
+            if (ms < 1000) return ms.toFixed(0) + 'ms';
+            if (ms < 60000) return (ms / 1000).toFixed(2) + 's';
+            return format(ms);
+        }
+
+        /* ===== Audio Feedback ===== */
+        function playTick(freq = 880, dur = 0.04, vol = 0.08) {
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.frequency.value = freq;
+                osc.type = 'sine';
+                gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+                osc.start(audioCtx.currentTime);
+                osc.stop(audioCtx.currentTime + dur);
+            } catch (e) { /* silent fail */ }
+        }
+
+        /* ===== Timer Core ===== */
+        function updateTimerDisplay() {
+            $('timer').textContent = format(now() - startTime);
+        }
+
+        function setTimerState(state) {
+            const el = $('timer');
+            const st = $('timerStatus');
+            el.className = state;
+            st.className = 'timer-status' + (state === 'running' ? ' running' : '');
+            st.querySelector('span:last-child').textContent = state === 'running' ? 'Running' : 'Idle';
+        }
+
+        function startTimer() {
+            if (running) return;
+            running = true;
+            startTime = now();
+            markers = [];
+            currentTrial = {
+                start: startTime,
+                markers: [],
+                mode: $('mode').value,
+                controlKey: $('key').value
+            };
+            if ($('mode').value === 'continuous') {
+                currentTrial.markerKeys = [$('mk1').value, $('mk2').value];
+            }
+            setTimerState('running');
+            timerInterval = setInterval(updateTimerDisplay, 10);
+            renderMarkerLog();
+            playTick(600, 0.05, 0.06);
+        }
+
+        function stopTimer() {
+            if (!running) return;
+            running = false;
+            clearInterval(timerInterval);
+            const end = now();
+            const duration = end - startTime;
+            currentTrial.end = end;
+            currentTrial.duration = duration;
+            currentTrial.markers = [...markers];
+            trials.push(currentTrial);
+            setTimerState('');
+            /* Brief flash animation */
+            $('timer').classList.add('flash-stop');
+            setTimeout(() => $('timer').classList.remove('flash-stop'), 300);
+            playTick(400, 0.06, 0.05);
+            renderTrialLog();
+            renderMarkerLog();
+            updateStats();
+        }
+
+        function addMarker() {
+            if (!running) return;
+            const t = now() - startTime;
+            markers.push(t);
+            playTick(1200, 0.03, 0.1);
+            renderMarkerLog();
+        }
+
+        /* ===== Trial Management ===== */
+        function newSession() {
+            if (running) stopTimer();
+            if (trials.length > 0) {
+                trials = [];
+                markers = [];
+                currentTrial = null;
+                sessionStart = new Date();
+                $('timer').textContent = '00:00:00.000';
+                setTimerState('');
+                renderTrialLog();
+                renderMarkerLog();
+                updateStats();
+                toast('Session reset', 'warning');
+            }
+        }
+
+        function undoLastTrial() {
+            if (trials.length === 0) { toast('No trials to undo', 'info'); return; }
+            trials.pop();
+            renderTrialLog();
+            updateStats();
+            toast('Last trial removed', 'warning');
+        }
+
+        function deleteTrial(idx) {
+            trials.splice(idx, 1);
+            renderTrialLog();
+            updateStats();
+            toast('Trial deleted', 'danger');
+        }
+
+        /* ===== Rendering ===== */
+        function renderTrialLog() {
+            const el = $('trialLog');
+            if (trials.length === 0) {
+                el.innerHTML = '<div class="log-empty">No trials recorded yet</div>';
+                return;
+            }
+            el.innerHTML = trials.map((t, i) => {
+                const mkCount = t.markers.length;
+                const mkText = mkCount > 0 ? `${mkCount} marker${mkCount > 1 ? 's' : ''}` : '';
+                return `<div class="trial-entry">
+                    <span class="trial-num">#${i + 1}</span>
+                    <span class="trial-dur">${formatDuration(t.duration)}</span>
+                    <span class="trial-mode">${t.mode}</span>
+                    ${mkText ? `<span class="trial-mk">${mkText}</span>` : ''}
+                    <button class="trial-del" onclick="deleteTrial(${i})" aria-label="Delete trial ${i + 1}"><i class="fas fa-xmark"></i></button>
+                </div>`;
+            }).join('');
+            el.scrollTop = el.scrollHeight;
+        }
+
+        function renderMarkerLog() {
+            const el = $('markerLog');
+            $('mkBadge').textContent = markers.length;
+            if (!running && markers.length === 0) {
+                el.innerHTML = '<div class="log-empty">Start a trial to add markers</div>';
+                return;
+            }
+            if (markers.length === 0) {
+                el.innerHTML = '<div class="log-empty" style="padding:16px 0">Press marker keys while running...</div>';
+                return;
+            }
+            el.innerHTML = markers.map((m, i) =>
+                `<div class="marker-entry">
+                    <span class="marker-num">#${i + 1}</span>
+                    <span class="marker-time">${format(m)}</span>
+                    <span style="color:var(--text-muted);font-size:11px;margin-left:auto">${m.toFixed(1)}ms</span>
+                </div>`
+            ).join('');
+            el.scrollTop = el.scrollHeight;
+        }
+
+        function updateStats() {
+            const n = trials.length;
+            $('sTrials').textContent = n;
+            if (n === 0) {
+                $('sAvg').innerHTML = '&mdash;';
+                $('sMin').innerHTML = '&mdash;';
+                $('sMax').innerHTML = '&mdash;';
+                $('sMarkers').textContent = '0';
+                return;
+            }
+            const durs = trials.map(t => t.duration);
+            const avg = durs.reduce((a, b) => a + b, 0) / n;
+            const min = Math.min(...durs);
+            const max = Math.max(...durs);
+            const totalMk = trials.reduce((a, t) => a + t.markers.length, 0);
+            $('sAvg').textContent = formatDuration(avg);
+            $('sMin').textContent = formatDuration(min);
+            $('sMax').textContent = formatDuration(max);
+            $('sMarkers').textContent = totalMk;
+        }
+
+        /* ===== Session Clock ===== */
+        setInterval(() => {
+            const elapsed = Date.now() - sessionStart.getTime();
+            const s = Math.floor(elapsed / 1000);
+            const h = Math.floor(s / 3600);
+            const m = Math.floor((s % 3600) / 60);
+            const sec = s % 60;
+            $('sessionClock').innerHTML = `<i class="far fa-clock"></i> ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+        }, 1000);
+
+        /* ===== Instructions ===== */
+        function toggleInstructions() {
+            const btn = $('instrToggle');
+            const body = $('instrBody');
+            btn.classList.toggle('open');
+            body.classList.toggle('open');
+        }
+
+        function onModeChange() {
+            const mode = $('mode').value;
+            $('markerKeysGroup').style.display = mode === 'continuous' ? '' : 'none';
+            updateInstructions();
+        }
+
+        function updateInstructions() {
+            const mode = $('mode').value;
+            const ck = keyLabel($('key').value);
+            let html = '';
+
+            const step = (num, text) => `<div class="instr-step"><span class="step-num">${num}</span><span>${text}</span></div>`;
+
+            html += step(1, `Fill in <strong>Participant ID</strong>, <strong>Age</strong>, and <strong>Gender</strong> (optional but recommended for data tracking).`);
+            html += step(2, `<strong>Click the timer display</strong> so it gains focus — the border will glow blue. Keyboard controls only work while the timer is focused.`);
+
+            if (mode === 'hold') {
+                html += step(3, `Press and <strong>hold</strong> <span class="key-cap">${ck}</span> — the timer starts running immediately.`);
+                html += step(4, `Release <span class="key-cap">${ck}</span> — the timer stops and the trial is saved automatically.`);
+                html += step(5, `Repeat for multiple trials. Each hold-release cycle creates one trial.`);
+            } else if (mode === 'toggle') {
+                html += step(3, `Press <span class="key-cap">${ck}</span> once to <strong>start</strong> the timer.`);
+                html += step(4, `Press <span class="key-cap">${ck}</span> again to <strong>stop</strong> and save the trial.`);
+                html += step(5, `Repeat for more trials. Each start-stop pair creates one trial.`);
+            } else {
+                const mk1 = keyLabel($('mk1').value);
+                const mk2 = keyLabel($('mk2').value);
+                html += step(3, `Press <span class="key-cap">${ck}</span> to <strong>start</strong> the timer.`);
+                html += step(4, `While running, press <span class="key-cap">${mk1}</span> or <span class="key-cap">${mk2}</span> to place <strong>markers</strong> at specific moments. Each press adds a timestamp.`);
+                html += step(5, `Press <span class="key-cap">${ck}</span> again to <strong>stop</strong> and save the trial with all its markers.`);
+                html += step(6, `Markers appear in the right panel. You can customize marker keys in the settings above.`);
+            }
+
+            html += `<div class="instr-step"><span class="step-num"><i class="fas fa-lightbulb" style="font-size:10px"></i></span><span style="color:var(--text-muted);font-size:12px">Tip: Use <strong>Undo Last</strong> to remove the most recent trial, or click the <i class="fas fa-xmark" style="font-size:11px"></i> button on any trial to delete it. Use <strong>Export CSV</strong> to preview and download your data.</span></div>`;
+
+            $('instrContent').innerHTML = html;
+        }
+
+        /* ===== CSV Generation ===== */
+        function generateCSV() {
+            if (trials.length === 0) return 'none';
+
+            const pid = $('pid').value || 'none';
+            const age = $('age').value || 'none';
+            const gender = $('gender').value || 'none';
+            const date = sessionStart.toLocaleDateString('en-CA'); // YYYY-MM-DD
+            const time = sessionStart.toLocaleTimeString('en-GB', { hour12: false }); // HH:MM:SS
+
+            const maxMk = Math.max(...trials.map(t => t.markers.length), 0);
+
+            let csv = 'Participant ID,Age,Gender,Session Date,Session Time,Trial,Mode,Control Key,Duration (ms)';
+            for (let i = 1; i <= maxMk; i++) csv += `,Marker ${i} (ms)`;
+            csv += '\n';
+
+            trials.forEach((t, i) => {
+                const row = [pid, age, gender, date, time, i + 1, t.mode, keyLabel(t.controlKey), t.duration.toFixed(1)];
+                for (let j = 0; j < maxMk; j++) {
+                    row.push(t.markers[j] !== undefined ? t.markers[j].toFixed(1) : '');
+                }
+                csv += row.join(',') + '\n';
+            });
+
+            return csv;
+        }
+
+        function generateCSVRows() {
+            /* Returns { headers: string[], rows: string[][] } for preview */
+            if (trials.length === 0) return { headers: [], rows: [] };
+
+            const pid = $('pid').value || 'none';
+            const age = $('age').value || 'none';
+            const gender = $('gender').value || 'none';
+            const date = sessionStart.toLocaleDateString('en-CA');
+            const time = sessionStart.toLocaleTimeString('en-GB', { hour12: false });
+            const maxMk = Math.max(...trials.map(t => t.markers.length), 0);
+
+            const headers = ['Participant ID', 'Age', 'Gender', 'Session Date', 'Session Time', 'Trial', 'Mode', 'Control Key', 'Duration (ms)'];
+            for (let i = 1; i <= maxMk; i++) headers.push(`Marker ${i} (ms)`);
+
+            const rows = trials.map((t, i) => {
+                const row = [pid, age, gender, date, time, i + 1, t.mode, keyLabel(t.controlKey), t.duration.toFixed(1)];
+                for (let j = 0; j < maxMk; j++) {
+                    row.push(t.markers[j] !== undefined ? t.markers[j].toFixed(1) : '');
+                }
+                return row;
+            });
+
+            return { headers, rows };
+        }
+
+        /* ===== Export Modal ===== */
+        function showExportModal() {
+            $('exportModal').style.display = '';
+            const body = $('exportBody');
+            const foot = $('exportFoot');
+
+            if (trials.length === 0) {
+                body.innerHTML = `<div class="preview-empty"><i class="fas fa-inbox"></i>No data recorded yet.<br>Complete at least one trial to export.</div>`;
+                foot.innerHTML = `<button class="btn btn-ghost" onclick="closeExportModal()">Close</button>`;
+                return;
+            }
+
+            const { headers, rows } = generateCSVRows();
+            const pid = $('pid').value || 'Unassigned';
+
+            let info = `<div class="preview-info">
+                <span><i class="fas fa-user"></i> <strong>${pid}</strong></span>
+                <span><i class="fas fa-list-ol"></i> <strong>${trials.length}</strong> trials</span>
+                <span><i class="fas fa-calendar"></i> ${sessionStart.toLocaleDateString()}</span>
+                <span><i class="fas fa-clock"></i> ${sessionStart.toLocaleTimeString()}</span>
+            </div>`;
+
+            let table = `<div class="preview-table-wrap" style="max-height:360px;overflow:auto"><table class="preview-table"><thead><tr>`;
+            headers.forEach(h => { table += `<th>${h}</th>`; });
+            table += `</tr></thead><tbody>`;
+            rows.forEach(r => {
+                table += `<tr>`;
+                r.forEach(c => { table += `<td>${c}</td>`; });
+                table += `</tr>`;
+            });
+            table += `</tbody></table></div>`;
+
+            body.innerHTML = info + table;
+            foot.innerHTML = `
+                <button class="btn btn-ghost" onclick="closeExportModal()">Cancel</button>
+                <button class="btn" onclick="copyCSV()"><i class="fas fa-copy"></i> Copy to Clipboard</button>
+                <button class="btn btn-accent" onclick="downloadCSV()"><i class="fas fa-download"></i> Download CSV</button>
+            `;
+        }
+
+        function closeExportModal() {
+            $('exportModal').style.display = 'none';
+        }
+
+        function modalOverlayClick(e) {
+            if (e.target === $('exportModal')) closeExportModal();
+        }
+
+        function downloadCSV() {
+            const csv = generateCSV();
+            const filename = `neuro_${$('pid').value || 'data'}_${sessionStart.toLocaleDateString('en-CA')}.csv`;
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            closeExportModal();
+            toast('CSV downloaded: ' + filename, 'success');
+        }
+
+        function copyCSV() {
+            const csv = generateCSV();
+            navigator.clipboard.writeText(csv).then(() => {
+                toast('CSV data copied to clipboard', 'success');
+            }).catch(() => {
+                toast('Failed to copy — try downloading instead', 'danger');
+            });
+        }
+
+        /* ===== Theme ===== */
+        function toggleTheme() {
+            document.documentElement.classList.toggle('light');
+            const isLight = document.documentElement.classList.contains('light');
+            $('themeBtn').innerHTML = isLight ? '<i class="fas fa-moon"></i>' : '<i class="fas fa-sun"></i>';
+            localStorage.setItem('neuro-theme', isLight ? 'light' : 'dark');
+        }
+
+        /* ===== Toasts ===== */
+        function toast(msg, type = 'info') {
+            const el = document.createElement('div');
+            el.className = `toast toast-${type}`;
+            const icons = { success: 'fa-check-circle', danger: 'fa-circle-exclamation', warning: 'fa-triangle-exclamation', info: 'fa-circle-info' };
+            el.innerHTML = `<i class="fas ${icons[type] || icons.info}"></i> ${msg}`;
+            $('toastBox').appendChild(el);
+            setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 3100);
+        }
+
+        /* ===== Keyboard Events ===== */
+        document.addEventListener('keydown', (e) => {
+            if (e.repeat) return;
+            if (document.activeElement.id !== 'timer') return;
+            /* Prevent scrolling for space */
+            if (e.code === 'Space') e.preventDefault();
+
+            const mode = $('mode').value;
+            const ck = $('key').value;
+
+            if (mode === 'hold') {
+                if (e.code === ck) startTimer();
+            } else if (mode === 'toggle') {
+                if (e.code === ck) { running ? stopTimer() : startTimer(); }
+            } else if (mode === 'continuous') {
+                if (e.code === ck) { running ? stopTimer() : startTimer(); return; }
+                const mk1 = $('mk1').value;
+                const mk2 = $('mk2').value;
+                if (e.code === mk1 || e.code === mk2) addMarker();
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            if (document.activeElement.id !== 'timer') return;
+            const mode = $('mode').value;
+            const ck = $('key').value;
+            if (mode === 'hold' && e.code === ck) stopTimer();
+        });
+
+        /* ===== Focus Management ===== */
+        const timerEl = $('timer');
+        timerEl.addEventListener('click', () => timerEl.focus());
+        timerEl.addEventListener('focus', () => {
+            $('focusHint').classList.add('hidden');
+        });
+        timerEl.addEventListener('blur', () => {
+            $('focusHint').classList.remove('hidden');
+        });
+
+        /* ===== Escape to close modal ===== */
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && $('exportModal').style.display !== 'none') {
+                closeExportModal();
+            }
+        });
+
+        /* ===== Init ===== */
+        (function init() {
+            /* Restore theme */
+            const saved = localStorage.getItem('neuro-theme');
+            if (saved === 'light') {
+                document.documentElement.classList.add('light');
+                $('themeBtn').innerHTML = '<i class="fas fa-moon"></i>';
+            }
+            /* Build instructions */
+            onModeChange();
+            /* Auto-focus timer */
+            setTimeout(() => timerEl.focus(), 100);
+        })();
+    </script>
+</body>
+
+</html>
